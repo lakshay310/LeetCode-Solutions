@@ -1,41 +1,63 @@
+import java.util.*;
+
 class Solution {
+    class Pair {
+        int row;
+        int col;
+        int time;
+        Pair(int _row, int _col, int _tm) {
+            this.row = _row;
+            this.col = _col;
+            this.time = _tm;
+        }
+    }
     public int orangesRotting(int[][] grid) {
-        if(grid==null||grid.length==0) return 0;
-        int m=grid.length;
-        int n=grid[0].length;
-        Queue<int[]> queue = new LinkedList<>();
+        int n = grid.length;
+        int m = grid[0].length;
+        Queue<Pair> qu = new LinkedList<>();
+        int[][] vis = new int[n][m];
         int freshCount = 0;
-        for(int i=0;i<m;i++){
-            for(int j=0;j<n;j++){
-                if(grid[i][j]==2){
-                    queue.offer(new int[]{i,j});
-                }else if(grid[i][j]==1){
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (grid[i][j] == 2) {
+                    qu.add(new Pair(i, j, 0));
+                    vis[i][j] = 2;
+                } else if (grid[i][j] == 1) {
                     freshCount++;
                 }
             }
         }
-        if(freshCount==0) return 0;
-        int min=0;
-        int[][] dir={{-1,0},{1,0},{0,-1},{0,1}};
-        while (!queue.isEmpty() && freshCount > 0) {
-            int size = queue.size();
-            for (int i = 0; i < size; i++) {
-                int[] current = queue.poll();
-                int row = current[0];
-                int col = current[1];
-                
-                for (int[] dirs : dir) {
-                    int newRow = row + dirs[0];
-                    int newCol = col + dirs[1];
-                    if (newRow >= 0 && newRow < m && newCol >= 0 && newCol < n && grid[newRow][newCol] == 1) {
-                        grid[newRow][newCol] = 2; 
-                        freshCount--;
-                        queue.offer(new int[]{newRow, newCol});
-                    }
+        if (freshCount == 0) {
+            return 0;
+        }
+
+        int tm = 0;
+        int rottenConverted = 0;
+        int[] dRow = {-1, 0, 1, 0};
+        int[] dCol = {0, 1, 0, -1};
+        while (!qu.isEmpty()) {
+            Pair current = qu.poll();
+            int r = current.row;
+            int c = current.col;
+            int t = current.time;
+            tm = Math.max(tm, t);
+
+            for (int i = 0; i < 4; i++) {
+                int nrow = r + dRow[i];
+                int ncol = c + dCol[i];
+
+                if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m
+                        && vis[nrow][ncol] != 2 && grid[nrow][ncol] == 1) {
+                    vis[nrow][ncol] = 2;
+                    qu.add(new Pair(nrow, ncol, t + 1));
+                    rottenConverted++;
                 }
             }
-            min++;
+        }
+        if (rottenConverted != freshCount) {
+            return -1;
+        }
+
+        return tm;
     }
-    return freshCount==0?min:-1;
-}
 }
